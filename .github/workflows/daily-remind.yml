@@ -1,0 +1,26 @@
+name: Daily Card Reminders
+
+# 每天早上 07:30（北京时间）跑 remind.py：查 7 天内到期的优惠和 30 天内的年费日，微信推送。
+# 需要的仓库 Secrets（Settings → Secrets and variables → Actions）：
+#   SUPABASE_URL、SUPABASE_KEY、WXPUSHER_APP_TOKEN、WXPUSHER_UID
+
+on:
+  schedule:
+    - cron: '30 23 * * *' # 07:30 北京时间
+  workflow_dispatch:
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Send reminders
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          WXPUSHER_APP_TOKEN: ${{ secrets.WXPUSHER_APP_TOKEN }}
+          WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
+        run: python remind.py
